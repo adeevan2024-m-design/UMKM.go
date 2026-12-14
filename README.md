@@ -1,101 +1,68 @@
-# Aplikasi HR — Praktikum BAB 6
+# UMKM.go
 
-Aplikasi Flutter sederhana untuk mempraktikkan tiga pendekatan manajemen state pada studi kasus Human Resources (HR): **Provider**, **Riverpod 3**, dan **Cubit**.
+Aplikasi Flutter mobile-first untuk membantu usaha kecil mengelola transaksi kasir, persediaan per batch, pembelian, pelanggan, dan laporan keuangan dalam satu aplikasi. Antarmuka mengikuti desain UMKM.go — Nusantara Ledger dengan palet hijau hutan, aksen emas, permukaan terang, dan navigasi bawah yang mudah dijangkau.
 
-## Identitas Mahasiswa
+## Fitur prototipe
 
-| Keterangan | Identitas |
+- Onboarding, layar masuk, dan formulir pendaftaran usaha.
+- Dashboard omzet, laba kotor, saldo kas, peringatan stok, dan aktivitas.
+- POS dengan pencarian/kategori barang, keranjang, diskon, PPN, dan simulasi pembayaran tunai, QRIS, atau campuran.
+- Persediaan batch FEFO, penyesuaian stok, stok opname, transfer, dan penerimaan pembelian.
+- Pelanggan, pencatatan piutang, retur penjualan, serta pratinjau nota.
+- Jurnal otomatis contoh, laba rugi, neraca, laporan usaha, dan konfirmasi tutup periode.
+- Pengaturan profil usaha, hak akses tim, pencatatan biaya, dan log audit.
+- Tampilan dibatasi menurut peran Pemilik, Kasir, Staff Gudang, Staff Pembelian, atau Admin Platform.
+- Logo UMKM.go digunakan pada layar utama dan ikon aplikasi Android, iOS, serta web.
+
+## Pemetaan use case BAB III
+
+| Use case | Layar / alur prototipe |
 |---|---|
-| Nama | Ade Evan Alviansyah |
-| NIM | 24011130331 |
-| Kelas | D3MI05AM |
-| Program Studi | D3 Manajemen Informatika |
+| UC-01–03, UC-27 | Onboarding, daftar usaha, login, reset sandi, dan inisialisasi usaha demo |
+| UC-04–08 | Pengaturan tim dan hak akses, profil/pajak/cabang, administrasi tenant, template akun, dan audit |
+| UC-09–12 | Barang/jasa, satuan, stok per cabang, batch FEFO, opname, dan transfer |
+| UC-13–17 | Supplier, pesanan (opsional), penerimaan, retur pembelian, dan pembayaran hutang |
+| UC-18–22 | Pelanggan, penjualan dengan metode campuran/piutang, nota, retur penjualan, dan penerimaan piutang |
+| UC-23–26 | Biaya, laporan, penutupan periode, dan jurnal otomatis berpasangan |
 
-## Hasil Praktik
+Prototipe menampilkan alur serta validasi antarmuka. Penyimpanan multi-tenant, isolasi `id_usaha`, hak akses server, transaksi basis data atomik, hashing sandi, verifikasi email, penguncian akun, dan jurnal produksi tetap memerlukan backend.
 
-### 1. Pengajuan cuti — Provider
-
-Halaman menampilkan daftar karyawan dan memungkinkan pengguna mengajukan atau membatalkan pengajuan cuti. Status pengajuan dikelola oleh `CutiNotifier` berbasis `ChangeNotifier`; badge dan halaman ringkasan mengikuti perubahan jumlah pengajuan.
-
-### 2. Penggajian — Riverpod 3
-
-Modul menampilkan daftar dan detail gaji karyawan, status pemuatan, serta pesan dan aksi coba lagi jika pengambilan data simulasi gagal. Tombol **Proses Semua** memperbarui status pemrosesan untuk 10 data karyawan. Data contoh pada aplikasi memiliki total gaji pokok **Rp 164.900.000**.
-
-### 3. Autentikasi — Cubit
-
-Alur login menggunakan `AuthCubit` dengan status loading, berhasil, dan gagal, serta mendukung logout. Autentikasi ini hanya simulasi lokal untuk latihan, bukan layanan autentikasi produksi.
-
-## Bukti Hasil Praktik
-
-Tangkapan layar berikut menunjukkan tampilan aplikasi dan hasil interaksi dari ketiga modul.
-
-### Beranda dan pengajuan cuti
-
-![Beranda Aplikasi HR](screenshots/beranda.png)
-
-![Daftar karyawan dan pengajuan cuti](screenshots/pengajuan-cuti.png)
-
-![Ringkasan pengajuan cuti](screenshots/ringkasan-cuti.png)
-
-### Penggajian
-
-![Pemrosesan gaji selesai untuk 10 karyawan](screenshots/penggajian-selesai.png)
-
-![Detail gaji karyawan](screenshots/detail-gaji.png)
-
-### Autentikasi
-
-![Beranda HR setelah login berhasil](screenshots/login-berhasil.png)
-
-## Teknologi
-
-- Flutter dan Dart
-- Provider (`ChangeNotifier`) untuk pengajuan cuti
-- Riverpod 3 (`FutureProvider`, `NotifierProvider`) untuk penggajian
-- `flutter_bloc` / Cubit dan Equatable untuk autentikasi
-- Flutter Test untuk pengujian
-
-## Menjalankan Aplikasi
-
-Pastikan Flutter SDK tersedia, lalu jalankan perintah berikut dari direktori proyek:
+## Menjalankan aplikasi
 
 ```powershell
 flutter pub get
 flutter devices
-flutter run -d chrome
+flutter run
 ```
 
-Untuk menjalankan di Android, hidupkan emulator atau hubungkan perangkat, lalu jalankan `flutter run -d <device-id>` atau pilih perangkat melalui VS Code.
+Windows tidak dapat membangun atau menandatangani aplikasi iOS secara lokal karena membutuhkan macOS dan Xcode. Workflow GitHub Actions di `.github/workflows/build-ios-ipa.yml` membangun IPA tanpa signing setiap kali perubahan masuk ke branch `main`, atau saat dijalankan manual dari tab **Actions**.
 
-### Akun demo
+## Memasang di iPhone dari Windows
 
-- Email: `admin@company.com`
-- Password: `admin123`
+1. Commit dan push perubahan proyek ini ke branch `main` di GitHub. Tunggu workflow **Build iOS IPA for Sideloadly** selesai dengan status berhasil.
+2. Buka hasil workflow di GitHub, unduh artifact **UMKM.go-iOS-IPA**, lalu ekstrak file `UMKM.go.ipa`.
+3. Pasang Sideloadly untuk Windows dan iTunes/driver perangkat Apple. Sambungkan iPhone dengan kabel, buka kunci layar, lalu pilih **Trust/ Percayai** jika diminta.
+4. Buka Sideloadly, tarik `UMKM.go.ipa` ke jendela aplikasi, pilih iPhone, lalu mulai sideload. Apple ID dimasukkan langsung ke Sideloadly—jangan masukkan kredensial ke GitHub atau commit ke repository.
+5. Untuk iOS 16 ke atas, aktifkan **Settings > Privacy & Security > Developer Mode** jika diminta. Jika iPhone meminta kepercayaan pada profil pengembang, ikuti petunjuk di **Settings > General > VPN & Device Management**.
 
-Akun tersebut hanya untuk mencoba simulasi login lokal.
+Petunjuk dan unduhan resmi: [Sideloadly](https://sideloadly.io/) dan [FAQ Sideloadly](https://sideloadly.io/faq). Signing dengan Apple ID gratis berlaku terbatas (umumnya 7 hari); Sideloadly menyediakan opsi refresh otomatis, atau aplikasi perlu di-sideload ulang setelah kedaluwarsa. IPA ini untuk pemasangan pribadi/prototipe, bukan distribusi App Store.
 
-## Pengujian dan Analisis
+## Validasi
 
 ```powershell
 flutter analyze
 flutter test
 ```
 
-## Struktur Proyek
+## Batasan prototipe
 
-```text
-lib/
-  main.dart
-  home_page.dart
-  models/
-    karyawan.dart
-  latihan61_provider/
-  latihan62_riverpod/
-  latihan63_bloc/
-screenshots/
-test/
-android/
-web/
-```
+Seluruh akun, pelanggan, transaksi, stok, angka laporan, dan jurnal di aplikasi ini adalah data demo lokal. Login/pendaftaran, pembayaran, cetak nota, integrasi perangkat kasir, dan sinkronisasi antarcabang belum terhubung ke backend. Jangan gunakan data demo ini untuk pembukuan atau transaksi nyata sebelum layanan backend, penyimpanan aman, autentikasi, dan integrasi pembayaran disiapkan.
 
-Data karyawan dan gaji pada proyek ini merupakan data contoh yang didefinisikan di dalam aplikasi; proyek ini tidak menggunakan backend atau basis data produksi.
+## Informasi pengembang
+
+| Keterangan | Identitas |
+|---|---|
+| Nama | Ahmad Alif Haiqal |
+| NIM | 24011130331 |
+| Kelas | D3MI05AM |
+| Program Studi | D3 Manajemen Informatika |

@@ -1,11 +1,11 @@
 {
-    "name": "aplikasi_hr_bab6",
-    "short_name": "aplikasi_hr_bab6",
+    "name": "UMKM.go",
+    "short_name": "UMKM.go",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FFFFFF",
+    "theme_color": "#064E3B",
+    "description": "Kasir, persediaan, dan akuntansi untuk UMKM.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
