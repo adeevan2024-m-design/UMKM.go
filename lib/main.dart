@@ -1,14 +1,25 @@
 import 'package:flutter/material.dart';
 
+import 'backend/app_config.dart';
 import 'umkm_app.dart';
 import 'umkm_theme.dart';
 
-void main() {
-  runApp(const UmkmGoApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  String? backendStartupError;
+  try {
+    await AppConfig.initializeSupabase();
+  } on Exception catch (error) {
+    backendStartupError =
+        'Supabase gagal diinisialisasi (${error.runtimeType}).';
+  }
+  runApp(UmkmGoApp(backendStartupError: backendStartupError));
 }
 
 class UmkmGoApp extends StatelessWidget {
-  const UmkmGoApp({super.key});
+  const UmkmGoApp({super.key, this.backendStartupError});
+
+  final String? backendStartupError;
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +27,7 @@ class UmkmGoApp extends StatelessWidget {
       title: 'UMKM.go',
       debugShowCheckedModeBanner: false,
       theme: UmkmTheme.light,
-      home: const UmkmApp(),
+      home: UmkmApp(backendStartupError: backendStartupError),
     );
   }
 }

@@ -1,68 +1,83 @@
 # UMKM.go
 
-Aplikasi Flutter mobile-first untuk membantu usaha kecil mengelola transaksi kasir, persediaan per batch, pembelian, pelanggan, dan laporan keuangan dalam satu aplikasi. Antarmuka mengikuti desain UMKM.go — Nusantara Ledger dengan palet hijau hutan, aksen emas, permukaan terang, dan navigasi bawah yang mudah dijangkau.
+UMKM.go is a Flutter app for small businesses, built for mobile and designed to
+run on iOS 15 or later (including iPhone 7), Android, and web. The current
+cloud foundation uses Supabase Auth, Postgres, tenant-aware access controls,
+and server-side transactions. It does not include demo accounts or sample
+business data.
 
-## Fitur prototipe
+## Implemented cloud workflows
 
-- Onboarding, layar masuk, dan formulir pendaftaran usaha.
-- Dashboard omzet, laba kotor, saldo kas, peringatan stok, dan aktivitas.
-- POS dengan pencarian/kategori barang, keranjang, diskon, PPN, dan simulasi pembayaran tunai, QRIS, atau campuran.
-- Persediaan batch FEFO, penyesuaian stok, stok opname, transfer, dan penerimaan pembelian.
-- Pelanggan, pencatatan piutang, retur penjualan, serta pratinjau nota.
-- Jurnal otomatis contoh, laba rugi, neraca, laporan usaha, dan konfirmasi tutup periode.
-- Pengaturan profil usaha, hak akses tim, pencatatan biaya, dan log audit.
-- Tampilan dibatasi menurut peran Pemilik, Kasir, Staff Gudang, Staff Pembelian, atau Admin Platform.
-- Logo UMKM.go digunakan pada layar utama dan ikon aplikasi Android, iOS, serta web.
+- Email/password sign-up and sign-in, email verification, password reset, and
+  first-business setup through Supabase Auth.
+- Business membership and role-aware workspace selection.
+- Cloud dashboard, product catalog and opening stock, branch stock visibility,
+  low-stock/expiry alerts, and FEFO stock deduction during sales.
+- POS sales with cash, manually confirmed QRIS/bank-transfer payments, and
+  customer receivables; sale, stock changes, payments, and journal entries are
+  recorded atomically by Postgres functions.
+- Customer records, outstanding receivables, and recording received payments.
+- Journal, profit/loss, and balance views based on stored accounting entries.
 
-## Pemetaan use case BAB III
+Automated QRIS/gateway settlement is not integrated. Staff/team invitations,
+supplier purchase orders and returns, expenses, inventory counts/transfers,
+sales returns, and period closing are not implemented yet; do not treat the
+current app as covering all UC-01–UC-27 or as a complete accounting system.
+Confirm tax/accounting rules with a qualified professional before operational
+use.
 
-| Use case | Layar / alur prototipe |
-|---|---|
-| UC-01–03, UC-27 | Onboarding, daftar usaha, login, reset sandi, dan inisialisasi usaha demo |
-| UC-04–08 | Pengaturan tim dan hak akses, profil/pajak/cabang, administrasi tenant, template akun, dan audit |
-| UC-09–12 | Barang/jasa, satuan, stok per cabang, batch FEFO, opname, dan transfer |
-| UC-13–17 | Supplier, pesanan (opsional), penerimaan, retur pembelian, dan pembayaran hutang |
-| UC-18–22 | Pelanggan, penjualan dengan metode campuran/piutang, nota, retur penjualan, dan penerimaan piutang |
-| UC-23–26 | Biaya, laporan, penutupan periode, dan jurnal otomatis berpasangan |
+## Supabase setup
 
-Prototipe menampilkan alur serta validasi antarmuka. Penyimpanan multi-tenant, isolasi `id_usaha`, hak akses server, transaksi basis data atomik, hashing sandi, verifikasi email, penguncian akun, dan jurnal produksi tetap memerlukan backend.
+1. Create a Supabase project and configure email/password authentication.
+2. Apply the migration in `supabase/migrations/` to the project. For example,
+   with the Supabase CLI linked to the project:
 
-## Menjalankan aplikasi
+   ```powershell
+   supabase link --project-ref YOUR_PROJECT_REF
+   supabase db push
+   ```
+
+3. Add this exact redirect URL to **Authentication > URL Configuration >
+   Redirect URLs**:
+
+   ```text
+   com.umkmgo.app://login-callback/
+   ```
+
+4. Configure the app with the project URL and its public anon/publishable key.
+   Never use or expose a `service_role` key in the app, a build argument, or
+   GitHub Actions.
+
+For a local run in PowerShell:
 
 ```powershell
 flutter pub get
-flutter devices
-flutter run
+flutter run --dart-define="SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co" --dart-define="SUPABASE_ANON_KEY=YOUR_PUBLIC_KEY"
 ```
 
-Windows tidak dapat membangun atau menandatangani aplikasi iOS secara lokal karena membutuhkan macOS dan Xcode. Workflow GitHub Actions di `.github/workflows/build-ios-ipa.yml` membangun IPA tanpa signing setiap kali perubahan masuk ke branch `main`, atau saat dijalankan manual dari tab **Actions**.
+Without valid Supabase configuration, the app intentionally displays setup
+instructions rather than allowing a demo login.
 
-## Memasang di iPhone dari Windows
+## iOS build and Windows installation
 
-1. Commit dan push perubahan proyek ini ke branch `main` di GitHub. Tunggu workflow **Build iOS IPA for Sideloadly** selesai dengan status berhasil.
-2. Buka hasil workflow di GitHub, unduh artifact **UMKM.go-iOS-IPA**, lalu ekstrak file `UMKM.go.ipa`.
-3. Pasang Sideloadly untuk Windows dan iTunes/driver perangkat Apple. Sambungkan iPhone dengan kabel, buka kunci layar, lalu pilih **Trust/ Percayai** jika diminta.
-4. Buka Sideloadly, tarik `UMKM.go.ipa` ke jendela aplikasi, pilih iPhone, lalu mulai sideload. Apple ID dimasukkan langsung ke Sideloadly—jangan masukkan kredensial ke GitHub atau commit ke repository.
-5. Untuk iOS 16 ke atas, aktifkan **Settings > Privacy & Security > Developer Mode** jika diminta. Jika iPhone meminta kepercayaan pada profil pengembang, ikuti petunjuk di **Settings > General > VPN & Device Management**.
+Windows cannot build or sign iOS apps locally because Apple's Xcode toolchain
+requires macOS. The GitHub Actions workflow
+`.github/workflows/build-ios-ipa.yml` builds an unsigned IPA for Sideloadly.
+Before running it, add repository secrets named `SUPABASE_URL` and
+`SUPABASE_ANON_KEY`, then run the workflow from the **Actions** tab. The build
+fails if either secret is absent.
 
-Petunjuk dan unduhan resmi: [Sideloadly](https://sideloadly.io/) dan [FAQ Sideloadly](https://sideloadly.io/faq). Signing dengan Apple ID gratis berlaku terbatas (umumnya 7 hari); Sideloadly menyediakan opsi refresh otomatis, atau aplikasi perlu di-sideload ulang setelah kedaluwarsa. IPA ini untuk pemasangan pribadi/prototipe, bukan distribusi App Store.
+Download and extract the `UMKM.go-iOS-IPA` artifact, connect the iPhone with
+Apple device drivers/iTunes installed, trust the computer on the iPhone, and
+load `UMKM.go.ipa` in Sideloadly. Signing and Apple ID credentials are handled
+by Sideloadly on the user's computer, never in this repository. A free Apple
+ID provisioning profile typically expires after seven days; this is a
+personal test-install path, not App Store distribution.
 
-## Validasi
+## Validation
 
 ```powershell
+dart format lib test
 flutter analyze
 flutter test
 ```
-
-## Batasan prototipe
-
-Seluruh akun, pelanggan, transaksi, stok, angka laporan, dan jurnal di aplikasi ini adalah data demo lokal. Login/pendaftaran, pembayaran, cetak nota, integrasi perangkat kasir, dan sinkronisasi antarcabang belum terhubung ke backend. Jangan gunakan data demo ini untuk pembukuan atau transaksi nyata sebelum layanan backend, penyimpanan aman, autentikasi, dan integrasi pembayaran disiapkan.
-
-## Informasi pengembang
-
-| Keterangan | Identitas |
-|---|---|
-| Nama | Ahmad Alif Haiqal |
-| NIM | 24011130331 |
-| Kelas | D3MI05AM |
-| Program Studi | D3 Manajemen Informatika |

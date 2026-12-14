@@ -2421,11 +2421,11 @@ class WelcomeScreen extends StatelessWidget {
             const SizedBox(height: 4),
             TextButton(
               onPressed: onOpenSignIn,
-              child: const Text('Daftarkan usaha baru • Gratis trial'),
+              child: const Text('Daftarkan usaha baru'),
             ),
             const SizedBox(height: 8),
             const Text(
-              'Versi demo • Data contoh hanya tersimpan selama aplikasi berjalan',
+              'Akun diverifikasi • Data usaha tersimpan di cloud',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 10, color: UmkmColors.muted),
             ),
